@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Q1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { overflow:hidden; }
+  body{ font-family:Arial, sans-serif; font-size:24px; margin:0; padding:0px; }
+
+  .progress{ width:280px; height:8px; background:#eaeaea; border-radius:999px; margin:0 auto 6px auto; overflow:hidden; }
+  .progress__bar{ height:100%; width:0%; background:#00833E; transition:.25s; }
+
+  /* 🔒 Caché tant que la question n'est pas répondue */
+  .progress__label{
+    text-align:center; font-size:16px; color:#555; margin-bottom:4px;
+    display:none; background:white; padding:2px 6px; border-radius:4px;
+  }
+
+  .box{ width:487px; padding:8px; background:transparent; border-radius:8px; margin:auto; }
+
+  .question-row{ display:flex; justify-content:space-between; align-items:left; gap:5px; }
+  #feedbackInline{ font-size:18px; display:none; padding:3px 6px; border-radius:4px; white-space:nowrap; }
+  #feedbackInline.good{ background:#e8f5ee; color:#0b6b0b; border-left:4px solid #00833E; }
+  #feedbackInline.bad{ background:#f3f3f3; color:#777; border-left:4px solid #b1b1b1; }
+
+  .option{ display:block; margin-bottom:6px; padding:4px; border-radius:4px; transition:.2s; }
+  .correct{ background:#c8f7c5; color:#0b6b0b; }
+  .wrong{ background:#e6e6e6; color:#777; }
+  .disabled{ opacity:.9; pointer-events:none; }
+
+  button{ margin-top:12px; padding:8px 14px; background:#00833E; border:none; color:#fff; border-radius:4px; font-size:12px; cursor:pointer; width:100%; }
+  button:hover{ background:#006E33; }
+
+  #explanation{ display:none; margin-top:16px; font-size: 16px; background:#ffffff; padding:12px; border-radius:6px; border-left:4px solid #00833E; line-height:1.4em; }
+</style>
+</head>
+<body>
+
+<div style="text-align:center;"><div class="progress__label" id="progressLabel">Progress: 0 / 8</div></div>
+<div class="progress"><div class="progress__bar" id="progressBar"></div></div>
+
+<div class="box">
+  <div id="quizBox">
+    <div class="question-row">
+      <h2 style="margin:0;">Question 1</h2>
+      <div id="feedbackInline"></div>
+    </div>
+
+    <p>From the point of collection, how many days does it take for a beverage can to be recycled?</p>
+
+    <div id="choices">
+      <label class="option"><input type="radio" name="q1" value="1"> As little as 60 days</label>
+      <label class="option"><input type="radio" name="q1" value="0"> As little as 90 days</label>
+      <label class="option"><input type="radio" name="q1" value="0"> As little as 120 days</label>
+    </div>
+
+    <button id="validateBtn">Validate</button>
+  </div>
+
+  <div id="explanation">
+    ♻️ <strong>From the point of collection, it can take as little as 60 days for a can to be recycled and remade into a new one.</strong>
+  </div>
+</div>
+
+<script>
+(function(){
+  const TOTAL = 8;
+  const KEY = 'alu_q1';
+
+  // Reset progression (méthode 2) — commente ce bloc si tu veux conserver la progression
+  for(let i=1;i<=TOTAL;i++){ localStorage.removeItem('alu_q'+i); }
+
+  // Sélections
+  const progressBar   = document.getElementById('progressBar');
+  const progressLabel = document.getElementById('progressLabel');
+  const validateBtn   = document.getElementById('validateBtn');
+  const feedback      = document.getElementById('feedbackInline');
+  const choices       = document.getElementById('choices');
+  const explanation   = document.getElementById('explanation');
+
+  function answeredCount(){
+    let n=0; for(let i=1;i<=TOTAL;i++) if(localStorage.getItem('alu_q'+i)) n++; return n;
+  }
+  function updateProgress(){
+    const a=answeredCount();
+    if(progressBar) progressBar.style.width=(a/TOTAL*100)+'%';
+    if(progressLabel) progressLabel.textContent=`Progress: ${a} / ${TOTAL}`;
+  }
+
+  function validate(){
+    if(validateBtn) validateBtn.disabled = true;
+    const sel = document.querySelector('input[name="q1"]:checked');
+    if(!sel){ alert('Please choose an answer'); if(validateBtn) validateBtn.disabled=false; return; }
+
+    document.querySelectorAll('.option').forEach(opt=>{
+      const input=opt.querySelector('input'); input.disabled=true; opt.classList.add('disabled');
+      if(input.value==='1') opt.classList.add('correct'); else opt.classList.add('wrong');
+    });
+
+    const good = sel.value==='1';
+    if(feedback){
+      feedback.textContent = good ? 'Good answer' : 'Wrong answer';
+      feedback.className = ''; feedback.classList.add(good ? 'good' : 'bad'); feedback.style.display='inline-block';
+    }
+
+    localStorage.setItem(KEY,'1');
+    updateProgress();
+
+    // 🔥 Afficher le label uniquement après réponse
+    if(progressLabel) progressLabel.style.display = 'inline-block';
+
+    setTimeout(()=>{
+      if(choices) choices.style.display='none';
+      if(validateBtn) validateBtn.style.display='none';
+      if(explanation) explanation.style.display='block';
+    },2000);
+  }
+
+  if(validateBtn) validateBtn.addEventListener('click', validate);
+  updateProgress();
+})();
+</script>
+
+</body>
+</html>
